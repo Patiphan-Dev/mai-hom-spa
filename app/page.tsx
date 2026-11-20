@@ -7,6 +7,7 @@ import { TherapistsSection } from "@/components/home/TherapistsSection";
 import { PromotionsSection } from "@/components/home/PromotionsSection";
 import { GallerySection } from "@/components/home/GallerySection";
 import { MapSection } from "@/components/home/MapSection";
+import { FaqSection } from "@/components/home/FaqSection";
 
 export default function Home() {
   return (
@@ -19,6 +20,7 @@ export default function Home() {
       <TherapistsSection />
       <PromotionsSection />
       <GallerySection />
+      <FaqSection />
       <MapSection />
     </>
   );

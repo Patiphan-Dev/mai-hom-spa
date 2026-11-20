@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { galleryImages } from "@/lib/data/gallery";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { MediaImage } from "@/components/ui/MediaImage";
 
 export const metadata: Metadata = {
   title: "แกลเลอรี",
@@ -22,7 +22,7 @@ export default function GalleryPage() {
       <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {galleryImages.map((image) => (
           <div key={image.id} className="flex flex-col gap-2">
-            <PlaceholderImage id={image.image} className="h-40 w-full" />
+            <MediaImage id={image.image} alt={image.caption} className="h-40 w-full" sizes="(min-width: 1024px) 25vw, 50vw" />
             <p className="text-xs text-charcoal/50">
               {CATEGORY_LABELS[image.category]} · {image.caption}
             </p>

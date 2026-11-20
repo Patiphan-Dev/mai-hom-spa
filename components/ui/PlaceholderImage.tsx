@@ -1,33 +1,30 @@
-const GRADIENTS: Record<string, string> = {
-  "warm-1": "from-terracotta/70 via-cream-deep to-moss/40",
-  "warm-2": "from-moss/60 via-cream-deep to-terracotta/40",
-  "warm-3": "from-gold/60 via-cream-deep to-terracotta/50",
-  "warm-4": "from-terracotta/60 via-cream-deep to-gold/40",
-  "warm-5": "from-moss/70 via-cream-deep to-gold/30",
-  "warm-6": "from-gold/50 via-cream-deep to-moss/50",
-  "warm-7": "from-terracotta/50 via-cream-deep to-moss/60",
-  "warm-8": "from-moss/50 via-cream-deep to-terracotta/60",
-};
+const GRADIENTS = [
+  "from-terracotta/70 via-cream-deep to-moss/40",
+  "from-moss/60 via-cream-deep to-terracotta/40",
+  "from-gold/60 via-cream-deep to-terracotta/50",
+  "from-terracotta/60 via-cream-deep to-gold/40",
+  "from-moss/70 via-cream-deep to-gold/30",
+  "from-gold/50 via-cream-deep to-moss/50",
+  "from-terracotta/50 via-cream-deep to-moss/60",
+  "from-moss/50 via-cream-deep to-terracotta/60",
+] as const;
 
-interface PlaceholderImageProps {
-  id: string;
-  caption?: string;
-  className?: string;
-  rounded?: string;
+function pickGradient(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) % GRADIENTS.length;
+  }
+  return GRADIENTS[hash];
 }
 
-export function PlaceholderImage({
-  id,
-  caption,
-  className = "",
-  rounded = "rounded-2xl",
-}: PlaceholderImageProps) {
-  const gradient = GRADIENTS[id] ?? GRADIENTS["warm-1"];
+interface PlaceholderImageProps {
+  seed: string;
+}
 
+/** Decorative gradient fill used when a media file is not available yet. */
+export function PlaceholderImage({ seed }: PlaceholderImageProps) {
   return (
-    <div
-      className={`relative flex items-end overflow-hidden bg-gradient-to-br ${gradient} ${rounded} ${className}`}
-    >
+    <div aria-hidden="true" className={`absolute inset-0 bg-gradient-to-br ${pickGradient(seed)}`}>
       <div className="absolute inset-0 bg-organic-texture opacity-60" />
       <div
         className="absolute inset-0 opacity-20"
@@ -36,9 +33,6 @@ export function PlaceholderImage({
             "repeating-linear-gradient(135deg, rgba(58,50,44,0.06) 0px, rgba(58,50,44,0.06) 2px, transparent 2px, transparent 12px)",
         }}
       />
-      {caption ? (
-        <p className="relative z-10 p-4 text-sm font-medium text-charcoal/80">{caption}</p>
-      ) : null}
     </div>
   );
 }

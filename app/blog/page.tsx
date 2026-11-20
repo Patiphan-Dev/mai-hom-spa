@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { blogPosts } from "@/lib/data/blog";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { formatThaiDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function BlogPage() {
             href={`/blog/${post.slug}`}
             className="group flex flex-col overflow-hidden rounded-2xl border border-charcoal/10 bg-white/60 hover:shadow-lg hover:shadow-charcoal/10"
           >
-            <PlaceholderImage id={post.coverImage} className="h-40 w-full rounded-none" />
+            <MediaImage id={post.coverImage} alt={post.title} className="h-40 w-full" rounded="rounded-none" />
             <div className="flex flex-1 flex-col gap-2 p-5">
               <p className="text-xs text-charcoal/50">
                 {formatThaiDate(post.publishedAt)} · อ่าน {post.readMinutes} นาที

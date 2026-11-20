@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { services, getServiceBySlug, getRelatedServices } from "@/lib/data/services";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { ServiceDetailBody } from "@/components/services/ServiceDetailBody";
 import { RelatedServices } from "@/components/services/RelatedServices";
 import { ServiceReviews } from "@/components/services/ServiceReviews";
@@ -39,7 +39,13 @@ export default async function ServiceDetailPage({
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-16">
-      <PlaceholderImage id={service.image} className="h-64 w-full sm:h-80" />
+      <MediaImage
+        id={service.image}
+        alt={service.name}
+        className="h-64 w-full sm:h-80"
+        sizes="(min-width: 1152px) 1152px, 100vw"
+        preload
+      />
 
       <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -48,6 +54,7 @@ export default async function ServiceDetailPage({
         </div>
         <p className="font-heading text-2xl text-terracotta">
           เริ่มต้น {formatCurrency(service.startingPrice)}
+          {service.priceNote ? <span className="block text-sm text-charcoal/60">{service.priceNote}</span> : null}
         </p>
       </div>
 

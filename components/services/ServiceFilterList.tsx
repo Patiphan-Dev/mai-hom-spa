@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import type { Service, ServiceCategory } from "@/types";
-import { ServiceCard } from "@/components/services/ServiceCard";
+import { useState, type ReactNode } from "react";
+import type { ServiceCategory } from "@/types";
 
 const CATEGORY_LABELS: Record<"all" | ServiceCategory, string> = {
   all: "ทั้งหมด",
@@ -12,11 +11,17 @@ const CATEGORY_LABELS: Record<"all" | ServiceCategory, string> = {
   package: "แพ็กเกจ",
 };
 
-export function ServiceFilterList({ services }: { services: Service[] }) {
+export interface FilterableServiceItem {
+  slug: string;
+  category: ServiceCategory;
+  /** Card rendered on the server (so it can resolve media files at build time). */
+  card: ReactNode;
+}
+
+export function ServiceFilterList({ items }: { items: FilterableServiceItem[] }) {
   const [category, setCategory] = useState<"all" | ServiceCategory>("all");
 
-  const filtered =
-    category === "all" ? services : services.filter((service) => service.category === category);
+  const filtered = category === "all" ? items : items.filter((item) => item.category === category);
 
   return (
     <div>
@@ -26,6 +31,7 @@ export function ServiceFilterList({ services }: { services: Service[] }) {
             key={key}
             type="button"
             onClick={() => setCategory(key)}
+            aria-pressed={category === key}
             className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
               category === key
                 ? "bg-terracotta text-cream"
@@ -38,8 +44,10 @@ export function ServiceFilterList({ services }: { services: Service[] }) {
       </div>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((service) => (
-          <ServiceCard key={service.slug} service={service} />
+        {filtered.map((item) => (
+          <div key={item.slug} className="flex">
+            {item.card}
+          </div>
         ))}
       </div>
     </div>

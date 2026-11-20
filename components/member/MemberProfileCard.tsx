@@ -35,9 +35,7 @@ export function MemberProfileCard() {
       >
         แก้ไขข้อมูลส่วนตัว
       </button>
-      <p className="mt-2 text-xs text-charcoal/40">
-        * หน้าจำลองสำหรับสาธิต ยังไม่เชื่อมต่อระบบสมาชิกจริง
-      </p>
+      <p className="mt-2 text-xs text-charcoal/50">{demoMember.tierNote}</p>
     </div>
   );
 }

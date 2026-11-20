@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { business } from "@/lib/business";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { MediaImage } from "@/components/ui/MediaImage";
 
 export function Hero() {
   return (
@@ -24,7 +24,13 @@ export function Hero() {
           </div>
         </div>
 
-        <PlaceholderImage id="warm-1" className="h-72 w-full sm:h-96" />
+        <MediaImage
+          id="hero-lobby"
+          alt="ห้องรับรองของไม้หอม สปา โทนไม้และแสงอบอุ่น"
+          className="h-72 w-full sm:h-96"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          preload
+        />
       </div>
     </section>
   );

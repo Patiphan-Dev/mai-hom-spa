@@ -1,6 +1,6 @@
 import { galleryImages } from "@/lib/data/gallery";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { Button } from "@/components/ui/Button";
 
 export function GallerySection() {
@@ -11,7 +11,7 @@ export function GallerySection() {
       <SectionHeading eyebrow="แกลเลอรี" title="บรรยากาศภายในร้าน" />
       <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {preview.map((image) => (
-          <PlaceholderImage key={image.id} id={image.image} className="h-40 w-full" />
+          <MediaImage key={image.id} id={image.image} alt={image.caption} className="h-40 w-full" />
         ))}
       </div>
       <div className="mt-10 flex justify-center">

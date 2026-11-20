@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { business } from "@/lib/business";
 import { footerNav } from "@/lib/nav";
-import { branches } from "@/lib/data/branches";
+import { OpeningHours } from "@/components/layout/OpeningHours";
 
 function FooterColumn({ title, items }: { title: string; items: { label: string; href: string }[] }) {
   return (
@@ -21,8 +21,6 @@ function FooterColumn({ title, items }: { title: string; items: { label: string;
 }
 
 export function Footer() {
-  const mainBranch = branches[0];
-
   return (
     <footer className="bg-charcoal text-cream">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -41,20 +39,17 @@ export function Footer() {
 
         <div>
           <h3 className="font-heading text-sm uppercase tracking-[0.15em] text-cream/70">เวลาทำการ</h3>
-          <ul className="mt-4 flex flex-col gap-1 text-sm text-cream/80">
-            {mainBranch.openHours.map((slot) => (
-              <li key={slot.day}>
-                {slot.day}: {slot.hours}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm text-cream/80">โทร {business.phoneDisplay}</p>
+          <OpeningHours className="mt-4 text-cream/80" />
+          <p className="mt-3 text-sm text-cream/80">
+            โทร <a href={`tel:${business.phone}`} className="hover:text-gold">{business.phoneDisplay}</a>
+          </p>
+          <p className="text-sm text-cream/80">LINE {business.lineId}</p>
         </div>
       </div>
 
       <div className="border-t border-cream/10 px-5 py-5 text-center text-xs text-cream/50">
         <p>
-          © {new Date().getFullYear()} {business.name} · เว็บไซต์ตัวอย่างสำหรับการนำเสนอ ชื่อร้านและที่อยู่สาขาเป็นข้อมูลจำลอง
+          © {new Date().getFullYear()} {business.name} · เว็บไซต์ตัวอย่างผลงาน — ข้อมูลธุรกิจเป็นข้อมูลสมมติ
         </p>
         <p className="mt-1">พัฒนาเว็บไซต์โดย Patiphan Dev</p>
       </div>

@@ -1,36 +1,51 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { services } from "@/lib/data/services";
+import { services, getServiceBySlug } from "@/lib/data/services";
 import { branches } from "@/lib/data/branches";
 import { therapists } from "@/lib/data/therapists";
 import { getAvailableTimeSlots, generateBookingReference } from "@/lib/booking";
+import { formatCurrency } from "@/lib/utils";
 import { TimeSlotPicker } from "@/components/booking/TimeSlotPicker";
 import { BookingSuccess } from "@/components/booking/BookingSuccess";
+import { FormField, INPUT_CLASS } from "@/components/booking/FormField";
 import type { BookingFormData } from "@/types";
 
-const inputClass =
-  "w-full rounded-xl border border-charcoal/15 bg-white/70 px-4 py-3 text-sm text-charcoal focus:border-terracotta focus:outline-none";
+const MAX_GUESTS = 4;
 
-export function BookingForm({ defaultServiceSlug }: { defaultServiceSlug?: string }) {
-  const [form, setForm] = useState<BookingFormData>({
-    serviceSlug: defaultServiceSlug ?? services[0].slug,
+function createInitialForm(serviceSlug?: string): BookingFormData {
+  const service = (serviceSlug && getServiceBySlug(serviceSlug)) || services[0];
+  return {
+    serviceSlug: service.slug,
+    durationMinutes: service.durations[0].minutes,
     date: "",
     time: "",
     branchId: branches[0].id,
     therapistSlug: "",
     guests: 1,
     note: "",
-  });
+  };
+}
+
+export function BookingForm({ defaultServiceSlug }: { defaultServiceSlug?: string }) {
+  const [form, setForm] = useState<BookingFormData>(() => createInitialForm(defaultServiceSlug));
   const [reference, setReference] = useState<string | null>(null);
 
-  const timeSlots = useMemo(
-    () => getAvailableTimeSlots(form.date, form.branchId),
-    [form.date, form.branchId],
-  );
+  const selectedService = getServiceBySlug(form.serviceSlug) ?? services[0];
+  const timeSlots = useMemo(() => getAvailableTimeSlots(form.date, form.branchId), [form.date, form.branchId]);
+  const branchTherapists = therapists.filter((therapist) => therapist.branchId === form.branchId);
 
   function update<K extends keyof BookingFormData>(key: K, value: BookingFormData[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function handleServiceChange(slug: string) {
+    const service = getServiceBySlug(slug) ?? services[0];
+    setForm((prev) => ({ ...prev, serviceSlug: service.slug, durationMinutes: service.durations[0].minutes }));
+  }
+
+  function handleBranchChange(branchId: string) {
+    setForm((prev) => ({ ...prev, branchId, therapistSlug: "", time: "" }));
   }
 
   function handleSubmit(event: React.FormEvent) {
@@ -45,104 +60,103 @@ export function BookingForm({ defaultServiceSlug }: { defaultServiceSlug?: strin
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto flex max-w-2xl flex-col gap-6">
-      <Field label="เลือกบริการ">
-        <select
-          className={inputClass}
-          value={form.serviceSlug}
-          onChange={(e) => update("serviceSlug", e.target.value)}
-        >
-          {services.map((service) => (
-            <option key={service.slug} value={service.slug}>
-              {service.name}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <div className="grid gap-6 sm:grid-cols-[2fr_1fr]">
+        <FormField label="เลือกบริการ">
+          <select className={INPUT_CLASS} value={form.serviceSlug} onChange={(e) => handleServiceChange(e.target.value)}>
+            {services.map((service) => (
+              <option key={service.slug} value={service.slug}>
+                {service.name}
+              </option>
+            ))}
+          </select>
+        </FormField>
+
+        <FormField label="ระยะเวลา">
+          <select
+            className={INPUT_CLASS}
+            value={form.durationMinutes}
+            onChange={(e) => update("durationMinutes", Number(e.target.value))}
+          >
+            {selectedService.durations.map((option) => (
+              <option key={option.minutes} value={option.minutes}>
+                {option.minutes} นาที · {formatCurrency(option.price)}
+              </option>
+            ))}
+          </select>
+        </FormField>
+      </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="สาขา">
-          <select
-            className={inputClass}
-            value={form.branchId}
-            onChange={(e) => update("branchId", e.target.value)}
-          >
+        <FormField label="สาขา">
+          <select className={INPUT_CLASS} value={form.branchId} onChange={(e) => handleBranchChange(e.target.value)}>
             {branches.map((branch) => (
               <option key={branch.id} value={branch.id}>
                 {branch.name}
               </option>
             ))}
           </select>
-        </Field>
+        </FormField>
 
-        <Field label="วันที่">
+        <FormField label="วันที่">
           <input
             type="date"
-            className={inputClass}
+            className={INPUT_CLASS}
             value={form.date}
             min={new Date().toISOString().split("T")[0]}
             onChange={(e) => update("date", e.target.value)}
           />
-        </Field>
+        </FormField>
       </div>
 
-      <Field label="เวลาที่ว่าง">
+      <FormField label="เวลาที่ว่าง">
         <TimeSlotPicker slots={timeSlots} selected={form.time} onSelect={(time) => update("time", time)} />
-      </Field>
+      </FormField>
 
       <div className="grid gap-6 sm:grid-cols-2">
-        <Field label="นักบำบัด (ถ้าต้องการเลือก)">
+        <FormField label="นักบำบัด (ถ้าต้องการเลือก)">
           <select
-            className={inputClass}
+            className={INPUT_CLASS}
             value={form.therapistSlug}
             onChange={(e) => update("therapistSlug", e.target.value)}
           >
             <option value="">ไม่ระบุ (ให้ทางร้านจัดให้)</option>
-            {therapists.map((therapist) => (
+            {branchTherapists.map((therapist) => (
               <option key={therapist.slug} value={therapist.slug}>
-                {therapist.name}
+                {therapist.name} · {therapist.specialties[0]}
               </option>
             ))}
           </select>
-        </Field>
+        </FormField>
 
-        <Field label="จำนวนผู้ใช้บริการ">
+        <FormField label="จำนวนผู้ใช้บริการ">
           <input
             type="number"
             min={1}
-            max={6}
-            className={inputClass}
+            max={MAX_GUESTS}
+            className={INPUT_CLASS}
             value={form.guests}
             onChange={(e) => update("guests", Number(e.target.value))}
           />
-        </Field>
+        </FormField>
       </div>
 
-      <Field label="หมายเหตุ">
+      <FormField label="หมายเหตุ">
         <textarea
-          className={inputClass}
+          className={INPUT_CLASS}
           rows={3}
-          placeholder="เช่น แพ้น้ำมันหอมระเหยกลิ่นดอกไม้ / ต้องการห้องนวดคู่"
+          placeholder="เช่น ขอนักบำบัดหญิง / แพ้น้ำมันกลิ่นดอกไม้ / ปวดบ่าขวาเป็นพิเศษ"
           value={form.note}
           onChange={(e) => update("note", e.target.value)}
         />
-      </Field>
+      </FormField>
 
       <button
         type="submit"
         disabled={!form.date || !form.time}
         className="rounded-full bg-terracotta px-6 py-3 text-sm font-semibold text-cream transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-40"
       >
-        ยืนยันการจอง (มัดจำภายหลัง)
+        ส่งคำขอจองคิว
       </button>
     </form>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-2 text-sm font-medium text-charcoal/80">
-      {label}
-      {children}
-    </label>
   );
 }

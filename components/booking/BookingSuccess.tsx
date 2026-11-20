@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/Button";
 import type { BookingFormData } from "@/types";
-import { branches } from "@/lib/data/branches";
+import { getBranchById } from "@/lib/data/branches";
+import { business } from "@/lib/business";
 import { getServiceBySlug } from "@/lib/data/services";
-import { formatThaiDate } from "@/lib/utils";
+import { formatCurrency, formatThaiDate } from "@/lib/utils";
 
 export function BookingSuccess({
   reference,
@@ -12,18 +13,20 @@ export function BookingSuccess({
   data: BookingFormData;
 }) {
   const service = getServiceBySlug(data.serviceSlug);
-  const branch = branches.find((item) => item.id === data.branchId);
+  const branch = getBranchById(data.branchId);
+  const price = service?.durations.find((option) => option.minutes === data.durationMinutes)?.price;
 
   return (
     <div className="mx-auto max-w-lg rounded-2xl border border-moss/30 bg-moss/5 p-8 text-center">
       <span className="font-heading text-4xl text-moss">✓</span>
-      <h1 className="font-heading mt-4 text-2xl text-charcoal">จองคิวสำเร็จแล้ว</h1>
+      <h1 className="font-heading mt-4 text-2xl text-charcoal">ได้รับคำขอจองแล้ว</h1>
       <p className="mt-2 text-sm text-charcoal/70">
-        เลขที่การจองของคุณคือ <span className="font-semibold text-terracotta">{reference}</span>
+        เลขที่คำขอจองของคุณคือ <span className="font-semibold text-terracotta">{reference}</span>
       </p>
 
       <dl className="mt-6 flex flex-col gap-2 text-left text-sm text-charcoal/80">
-        <Row label="บริการ" value={service?.name ?? "-"} />
+        <Row label="บริการ" value={service ? `${service.name} ${data.durationMinutes} นาที` : "-"} />
+        <Row label="ราคา" value={price ? `${formatCurrency(price)}${service?.priceNote ? ` (${service.priceNote})` : " / ท่าน"}` : "-"} />
         <Row label="สาขา" value={branch?.name ?? "-"} />
         <Row label="วันที่" value={data.date ? formatThaiDate(data.date) : "-"} />
         <Row label="เวลา" value={data.time} />
@@ -31,10 +34,10 @@ export function BookingSuccess({
       </dl>
 
       <p className="mt-6 text-xs text-charcoal/50">
-        นี่คือหน้าจำลองสำหรับสาธิตระบบจอง ยังไม่มีการตัดชำระเงินจริง เจ้าหน้าที่จะติดต่อยืนยันการจองอีกครั้งทาง LINE
+        เจ้าหน้าที่จะยืนยันคิวทาง LINE {business.lineId} หรือโทรกลับภายใน 30 นาที (ในเวลาทำการ) ชำระเงินที่ร้านในวันใช้บริการ
       </p>
 
-      <div className="mt-6 flex justify-center gap-3">
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Button href="/">กลับหน้าแรก</Button>
         <Button href="/member/history" variant="outline">
           ดูประวัติการจอง

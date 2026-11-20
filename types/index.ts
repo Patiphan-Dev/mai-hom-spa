@@ -1,7 +1,9 @@
+import type { MediaId } from "@/lib/media/ids";
+
 export type ServiceCategory = "massage" | "spa" | "treatment" | "package";
 
 export interface ServiceDurationOption {
-  minutes: 60 | 90 | 120;
+  minutes: number;
   price: number;
 }
 
@@ -11,9 +13,11 @@ export interface Service {
   category: ServiceCategory;
   shortDescription: string;
   description: string;
-  image: string;
+  image: MediaId;
   durations: ServiceDurationOption[];
   startingPrice: number;
+  /** Extra pricing context, e.g. "ราคาสำหรับ 2 ท่าน". */
+  priceNote?: string;
   steps: string[];
   benefits: string[];
   precautions: string[];
@@ -24,12 +28,15 @@ export interface Service {
 export interface Therapist {
   slug: string;
   name: string;
-  photo: string;
+  photo: MediaId;
+  photoAlt: string;
   yearsExperience: number;
   specialties: string[];
+  certifications: string[];
   languages: string[];
   bio: string;
   schedule: string;
+  branchId: string;
 }
 
 export interface Review {
@@ -39,7 +46,6 @@ export interface Review {
   comment: string;
   serviceSlug: string;
   date: string;
-  photo?: string;
 }
 
 export interface Promotion {
@@ -48,16 +54,21 @@ export interface Promotion {
   description: string;
   discountLabel: string;
   validUntil: string;
-  image: string;
+  image: MediaId;
   terms: string[];
+}
+
+export interface BlogSection {
+  heading?: string;
+  paragraphs: string[];
 }
 
 export interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
-  content: string[];
-  coverImage: string;
+  content: BlogSection[];
+  coverImage: MediaId;
   publishedAt: string;
   readMinutes: number;
   tags: string[];
@@ -67,21 +78,27 @@ export interface Branch {
   id: string;
   name: string;
   address: string;
+  landmark: string;
   mapUrl: string;
-  phone: string;
-  openHours: { day: string; hours: string }[];
-  hasParking: boolean;
+  parking: string;
+  rooms: string;
 }
 
 export interface GalleryImage {
   id: string;
   category: "atmosphere" | "room" | "facility";
   caption: string;
-  image: string;
+  image: MediaId;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
 }
 
 export interface BookingFormData {
   serviceSlug: string;
+  durationMinutes: number;
   date: string;
   time: string;
   branchId: string;
