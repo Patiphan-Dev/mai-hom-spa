@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { services, getServiceBySlug } from "@/lib/data/services";
 import { branches } from "@/lib/data/branches";
 import { therapists } from "@/lib/data/therapists";
-import { getAvailableTimeSlots, generateBookingReference } from "@/lib/booking";
+import { getAvailableTimeSlots, generateBookingReference, createInitialBookingForm } from "@/lib/booking";
 import { formatCurrency } from "@/lib/utils";
 import { TimeSlotPicker } from "@/components/booking/TimeSlotPicker";
 import { BookingSuccess } from "@/components/booking/BookingSuccess";
@@ -13,22 +13,8 @@ import type { BookingFormData } from "@/types";
 
 const MAX_GUESTS = 4;
 
-function createInitialForm(serviceSlug?: string): BookingFormData {
-  const service = (serviceSlug && getServiceBySlug(serviceSlug)) || services[0];
-  return {
-    serviceSlug: service.slug,
-    durationMinutes: service.durations[0].minutes,
-    date: "",
-    time: "",
-    branchId: branches[0].id,
-    therapistSlug: "",
-    guests: 1,
-    note: "",
-  };
-}
-
 export function BookingForm({ defaultServiceSlug }: { defaultServiceSlug?: string }) {
-  const [form, setForm] = useState<BookingFormData>(() => createInitialForm(defaultServiceSlug));
+  const [form, setForm] = useState<BookingFormData>(() => createInitialBookingForm(defaultServiceSlug));
   const [reference, setReference] = useState<string | null>(null);
 
   const selectedService = getServiceBySlug(form.serviceSlug) ?? services[0];
